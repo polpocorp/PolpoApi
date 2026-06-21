@@ -32,7 +32,17 @@ import morgan = require('morgan');
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.use(morgan('dev')); // Agrega Morgan para loggear peticiones
+
+  // 1. Habilitar CORS
+  app.enableCors({
+    origin: '*', // En desarrollo, puedes usar '*' para probar. En producción, usa tu URL: ['https://tu-app.vercel.app']
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+    credentials: true,
+  });
+
+  // 2. Loggear peticiones (ahora verás los OPTIONS de CORS en tu consola)
+  app.use(morgan('dev'));
+
   await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();
