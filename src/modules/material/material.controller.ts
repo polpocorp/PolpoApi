@@ -16,7 +16,7 @@ import { CreateMaterialDto } from './dto/create-productMaterial.dto';
 import { UpdateMaterialDto } from './dto/update-productMaterial.dto';
 import { Roles } from '../auth/roles/roles.decorator';
 import { RolesGuard } from '../auth/roles/roles.guard';
-import { JwtAuthGuard } from 'src/modules/auth/jwt-auth.guard';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('materials')
 @UseGuards(JwtAuthGuard)

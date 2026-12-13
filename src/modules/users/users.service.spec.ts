@@ -6,9 +6,9 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { UsersService } from './users.service';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { EmailService } from '../email/email.service';
-import { SecurityUtil } from 'src/utils/security/security.util';
+import { SecurityUtil } from '../../utils/security/security.util';
 import { RegisterDto } from '../auth/dto/register.dto';
 
 const dto: RegisterDto = {

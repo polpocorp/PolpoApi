@@ -5,7 +5,7 @@ import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'node:crypto';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-import { UsersService } from 'src/modules/users/users.service';
+import { UsersService } from '../users/users.service';
 import { ACCESS_TOKEN_TTL_MS } from './jwt.config';
 
 const INVALID_CREDENTIALS = 'Invalid email or password';

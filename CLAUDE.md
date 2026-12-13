@@ -12,6 +12,7 @@ API de Polpo (ERP SaaS para PyMEs de LatAm). NestJS 11 + Prisma 6 + MongoDB. Se 
 ## Principios
 - KISS y YAGNI: la solución más simple que resuelve el ticket. Cambio mínimo.
 - Capas por módulo: controlador → servicio → repositorio (Prisma). Los controladores no tocan Prisma.
+- Imports relativos (`../../prisma/prisma.service`), nunca `'src/...'`: Vercel compila con TypeScript plano y no resuelve `baseUrl` (KAN-53).
 - Fallar rápido: cláusulas de guarda y validación de entradas en el borde con Zod.
 - Funciones cortas (idealmente < 20 líneas, ≤ 2 argumentos; con más, objeto tipado). Nombres: verbo + objeto.
 - TypeScript estricto, sin `any` (usá `unknown` + type guards o Zod). `async/await`, sin promesas sueltas.

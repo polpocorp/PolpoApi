@@ -18,7 +18,7 @@ import { CreateRawMaterialDto } from './dto/create-rawmaterial.dto';
 import { UpdateRawMaterialDto } from './dto/update-rawmaterial.dto';
 import { Roles } from '../auth/roles/roles.decorator';
 import { RolesGuard } from '../auth/roles/roles.guard';
-import { JwtAuthGuard } from 'src/modules/auth/jwt-auth.guard';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('raw-materials')
 @UseGuards(JwtAuthGuard)

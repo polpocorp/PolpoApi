@@ -3,7 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { CreateDynamicObjectDto } from './dto/create-dynamic-object.dto';
 import { UpdateDynamicObjectDto } from './dto/update-dynamic-object.dto';
 import { Prisma, DynamicObject } from '@prisma/client';
