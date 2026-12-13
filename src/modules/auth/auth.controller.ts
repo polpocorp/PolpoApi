@@ -27,11 +27,9 @@ export class AuthController {
   @Post('confirm')
   @HttpCode(200)
   async confirm(@Body('token') token: string) {
-    console.log(`Received token in controller: ${token}`);
     if (!token) {
       throw new NotFoundException('Token is required');
     }
-    const responseafterToken = await this.authService.confirmToken(token);
-    return responseafterToken;
+    return this.authService.confirmToken(token);
   }
 }
