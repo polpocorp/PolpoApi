@@ -1,0 +1,35 @@
+# PolpoApi — instrucciones para Claude
+
+API de Polpo (ERP SaaS para PyMEs de LatAm). NestJS 11 + Prisma 6 + MongoDB. Se va a migrar a un monorepo (`apps/api`) con PostgreSQL; no hagas esa migración salvo pedido explícito.
+
+## Cómo responder
+- Respondé en español. Código, nombres de variables y commits en inglés.
+- Directo, sin introducción ni resumen final. Si falta un dato que cambia la solución, hacé una sola pregunta.
+- Tarea grande (más de 3 archivos o varias formas de resolverla): proponé un plan corto y esperá mi OK.
+- Si ves un bug o riesgo fuera de lo pedido, avisalo en una línea al final y no lo arregles.
+- Si no sabés algo (API, versión), decilo. No inventes métodos ni opciones.
+
+## Principios
+- KISS y YAGNI: la solución más simple que resuelve el ticket. Cambio mínimo.
+- Capas por módulo: controlador → servicio → repositorio (Prisma). Los controladores no tocan Prisma.
+- Fallar rápido: cláusulas de guarda y validación de entradas en el borde con Zod.
+- Funciones cortas (idealmente < 20 líneas, ≤ 2 argumentos; con más, objeto tipado). Nombres: verbo + objeto.
+- TypeScript estricto, sin `any` (usá `unknown` + type guards o Zod). `async/await`, sin promesas sueltas.
+- Sin `console.log` en código final. Errores con una clase base y un filtro central; nunca devolver stack traces.
+
+## Seguridad (obligatorio)
+- Secretos solo en variables de entorno. Nunca en código, commits, logs ni chat. Sin valores por defecto para secretos: si falta `JWT_SECRET`, la API debe fallar al arrancar.
+- Nunca commitear `.env`, `node_modules` ni `dist`.
+- Consultas por Prisma, nunca concatenar. Evitá N+1, agregá en la base y paginá los listados.
+- Multi-empresa (`company_id` tomado del token, nunca del body) todavía no existe en este repo. Si una tarea lo necesita, avisá en vez de inventarlo.
+
+## Pruebas
+- Código nuevo con pruebas (Jest, `*.spec.ts` junto al archivo). TDD cuando se pueda.
+- Cubrí caso feliz, errores esperados y bordes: vacío, nulo, duplicado, sin permisos, token inválido o vencido.
+- Comandos: `npm run test`, `npm run test:e2e`, `npm run lint`, `npm run start:dev`, `npm run build`.
+
+## Flujo de trabajo
+- Nunca trabajes en `main`. Ramas `feat/KAN-xx-...`, `fix/KAN-xx-...`. Cada rama y PR cita el ticket de Jira (proyecto KAN).
+- Límite por PR: 25 archivos y 600 líneas. Si se pasa, proponé cómo partirlo.
+- En la descripción de la PR, mencioná las alternativas que consideraste y por qué se descartaron.
+- Antes de entregar: sin `any`, sin secretos, pruebas incluidas o justificadas.
