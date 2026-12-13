@@ -7,11 +7,16 @@ import {
 import * as bcrypt from 'bcrypt';
 import { RegisterDto } from '../auth/dto/register.dto';
 import { User } from '@prisma/client';
-import * as jwt from 'jsonwebtoken';
 import { getWelcomeTemplate } from 'src/templates/mail/welcome.template';
 import { SecurityUtil } from 'src/utils/security/security.util';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { EmailService } from '../email/email.service';
+
+interface SaveTokenInput {
+  token: string;
+  userId: string;
+  expiresAt: Date;
+}
 
 @Injectable()
 export class UsersService {
@@ -91,68 +96,28 @@ export class UsersService {
     }
   }
 
-  async createToken(user: User) {
-    const payload = {
-      sub: user.id,
-      email: user.email,
-      role: 'USER',
-    };
-    if (!process.env.JWT_SECRET) {
-      throw new Error('JWT_SECRET environment variable is not defined');
-    }
-    const token = jwt.sign(payload, process.env.JWT_SECRET as string, {
-      expiresIn: '1h',
-      algorithm: 'HS256',
-    });
-    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
-    await this.prisma.token.create({
-      data: {
-        token,
-        userId: user.id,
-        expiresAt,
-      },
-    });
-    return token;
+  async saveAccessToken(data: SaveTokenInput): Promise<void> {
+    await this.prisma.token.create({ data });
   }
 
-  async findByEmail(email: string) {
-    const user = await this.prisma.user.findUnique({ where: { email } });
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-    return user;
+  findByEmail(email: string): Promise<User | null> {
+    return this.prisma.user.findUnique({ where: { email } });
   }
 
-  async validateToken(token: string) {
-    console.log('validate token', token);
+  async validateToken(token: string): Promise<User> {
     if (!token) {
-      console.error('Token is undefined or empty');
       throw new NotFoundException('Token is required');
     }
-
-    try {
-      console.log('Validating token:', token);
-      const tokenRecord = await this.prisma.token.findUnique({
-        where: { token },
-        include: { user: true },
-      });
-      if (!tokenRecord || tokenRecord.expiresAt < new Date()) {
-        throw new NotFoundException('Invalid or expired token');
-      }
-
-      // Mark user as verified
-      await this.prisma.user.update({
-        where: { id: tokenRecord.userId },
-        data: { isVerified: true },
-      });
-
-      // Descomentar para eliminar el token después de validarlo (recomendado)
-      // await this.prisma.token.delete({ where: { token } });
-
-      return tokenRecord.user;
-    } catch (error) {
-      console.error('Error validating token:', error);
+    const tokenRecord = await this.prisma.token.findUnique({
+      where: { token },
+      include: { user: true },
+    });
+    if (!tokenRecord || tokenRecord.expiresAt < new Date()) {
       throw new NotFoundException('Invalid or expired token');
     }
+    return this.prisma.user.update({
+      where: { id: tokenRecord.userId },
+      data: { isVerified: true },
+    });
   }
 }
