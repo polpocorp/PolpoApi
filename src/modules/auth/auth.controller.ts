@@ -4,12 +4,17 @@ import {
   Body,
   HttpCode,
   NotFoundException,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 
+// Scoped to auth: most DTOs in other modules have no class-validator
+// decorators, so a global whitelist pipe would reject their payloads.
 @Controller('auth')
+@UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
@@ -27,11 +32,9 @@ export class AuthController {
   @Post('confirm')
   @HttpCode(200)
   async confirm(@Body('token') token: string) {
-    console.log(`Received token in controller: ${token}`);
     if (!token) {
       throw new NotFoundException('Token is required');
     }
-    const responseafterToken = await this.authService.confirmToken(token);
-    return responseafterToken;
+    return this.authService.confirmToken(token);
   }
 }

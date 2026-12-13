@@ -1,76 +1,62 @@
-import {
-  Injectable,
-  NotFoundException,
-  UnauthorizedException,
-} from '@nestjs/common';
-import { RegisterDto } from './dto/register.dto';
-import { UsersService } from 'src/modules/users/users.service';
-import { LoginDto } from './dto/login.dto';
-import * as bcrypt from 'bcrypt';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { User } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
+import { randomUUID } from 'node:crypto';
+import { RegisterDto } from './dto/register.dto';
+import { LoginDto } from './dto/login.dto';
+import { UsersService } from 'src/modules/users/users.service';
+import { ACCESS_TOKEN_TTL_MS } from './jwt.config';
+
+const INVALID_CREDENTIALS = 'Invalid email or password';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly usersService: UsersService,
-    private prisma: PrismaService,
     private readonly jwtService: JwtService,
   ) {}
 
   async register(registerDto: RegisterDto) {
-    console.log('Register Auth Service');
-    const { user, token } = await this.usersService.create(registerDto);
-    /* await this.emailService.sendVerificationEmail(user.email, token); */
+    await this.usersService.create(registerDto);
     return { message: 'User registered. Please verify your email.' };
   }
 
   async confirmToken(token: string) {
     const user = await this.usersService.validateToken(token);
-    const authToken = this.jwtService.sign(
-      { sub: user.id, email: user.email, role: user.role },
-      { secret: process.env.JWT_SECRET, expiresIn: '7d', algorithm: 'HS256' },
-    );
-    if (!user) {
-      throw new NotFoundException('Invalid or expired token');
-    }
-    return { user, authToken };
+    const { password: _password, ...publicUser } = user;
+    const accessToken = await this.issueAccessToken(user);
+    return { user: publicUser, accessToken };
   }
 
-  async login(loginDto: LoginDto) {
-    const { email, password } = loginDto;
-    const userPrisma = await this.prisma.user.findUnique({
-      where: {
-        email,
-      },
-    });
-    console.log(`User found in Prisma:`, userPrisma);
+  async login({ email, password }: LoginDto) {
     const user = await this.usersService.findByEmail(email);
-    console.log(`User found in UsersService:`, user);
-
-    if (!user) {
-      throw new UnauthorizedException('Invalid email or password');
+    const isPasswordValid =
+      !!user && (await bcrypt.compare(password, user.password));
+    if (!user || !isPasswordValid) {
+      throw new UnauthorizedException(INVALID_CREDENTIALS);
     }
-
     if (!user.isVerified) {
       throw new UnauthorizedException('Email not verified');
     }
-
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-
-    if (!isPasswordValid) {
-      throw new UnauthorizedException('Invalid email or password');
-    }
-
-    const response = await this.usersService.createToken(user);
-
-    if (!response || !response) {
-      throw new UnauthorizedException('Failed to generate access token');
-    }
-    console.log(`Generated access token for user ${user.email}:`, response);
+    const accessToken = await this.issueAccessToken(user);
     return {
       user: { id: user.id, email: user.email, role: user.role },
-      accessToken: response,
+      accessToken,
     };
+  }
+
+  private async issueAccessToken(user: User): Promise<string> {
+    const token = await this.jwtService.signAsync(
+      { sub: user.id, email: user.email, role: user.role },
+      { jwtid: randomUUID() },
+    );
+    const expiresAt = new Date(Date.now() + ACCESS_TOKEN_TTL_MS);
+    await this.usersService.saveAccessToken({
+      token,
+      userId: user.id,
+      expiresAt,
+    });
+    return token;
   }
 }
