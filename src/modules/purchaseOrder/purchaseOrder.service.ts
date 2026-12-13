@@ -3,10 +3,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { CreatePurchaseOrderDto } from './dto/create.dto';
 import { UpdatePurchaseOrderDto } from './dto/update.dto';
-import { UsersService } from 'src/modules/users/users.service';
+import { UsersService } from '../users/users.service';
 
 @Injectable()
 export class PurchaseOrderService {

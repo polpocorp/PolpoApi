@@ -3,11 +3,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { stringify } from 'querystring';
 import { CreateMaterialDto } from './dto/create-productMaterial.dto';
 import { UpdateMaterialDto } from './dto/update-productMaterial.dto';
-import { UsersService } from 'src/modules/users/users.service';
+import { UsersService } from '../users/users.service';
 
 @Injectable()
 export class MaterialService {

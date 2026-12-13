@@ -11,9 +11,9 @@ import { ConfigService } from '@nestjs/config';
 import { User } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { RegisterDto } from '../auth/dto/register.dto';
-import { getWelcomeTemplate } from 'src/templates/mail/welcome.template';
-import { SecurityUtil } from 'src/utils/security/security.util';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { getWelcomeTemplate } from '../../templates/mail/welcome.template';
+import { SecurityUtil } from '../../utils/security/security.util';
+import { PrismaService } from '../../prisma/prisma.service';
 import { EmailService } from '../email/email.service';
 
 const VERIFICATION_TTL_MS = 60 * 60 * 1000;
