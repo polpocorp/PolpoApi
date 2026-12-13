@@ -33,6 +33,20 @@ function buildService() {
   return { service, users, jwt };
 }
 
+describe('AuthService.register', () => {
+  it('creates the user and asks to verify the email', async () => {
+    const { service, users } = buildService();
+    const dto = { email: 'ana@gmail.com', password: PASSWORD, name: 'Ana' };
+
+    const result = await service.register(dto);
+
+    expect(users.create).toHaveBeenCalledWith(dto);
+    expect(result).toEqual({
+      message: 'User registered. Please verify your email.',
+    });
+  });
+});
+
 describe('AuthService.login', () => {
   it('returns the user and a JWT that carries the real role', async () => {
     const { service, users, jwt } = buildService();

@@ -1,4 +1,5 @@
 import * as dns from 'node:dns/promises';
+import { randomInt } from 'node:crypto';
 import { Injectable, BadRequestException } from '@nestjs/common';
 
 @Injectable()
@@ -6,10 +7,9 @@ export class SecurityUtil {
   generateRandomToken(length = 8): string {
     const chars =
       '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    return Array.from(
-      { length },
-      () => chars[Math.floor(Math.random() * chars.length)],
-    ).join('');
+    return Array.from({ length }, () => chars[randomInt(chars.length)]).join(
+      '',
+    );
   }
 
   async validateEmailDomain(email: string): Promise<void> {

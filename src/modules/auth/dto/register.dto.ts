@@ -1,20 +1,23 @@
-import { IsEmail, IsString, MinLength, IsEnum } from 'class-validator';
-export enum Role {
-  USER = 'USER',
-  ADMIN = 'ADMIN',
-}
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsString,
+  Matches,
+  MinLength,
+} from 'class-validator';
 
 export class RegisterDto {
   @IsEmail()
   email: string;
 
   @IsString()
-  @MinLength(6)
+  @MinLength(8)
+  @Matches(/(?=.*[A-Za-z])(?=.*\d)/, {
+    message: 'password must contain at least one letter and one number',
+  })
   password: string;
 
   @IsString()
+  @IsNotEmpty()
   name: string;
-
-  @IsEnum(Role)
-  role: Role;
 }
