@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { EmailModule } from './modules/email/email.module';
@@ -34,7 +33,6 @@ import { ProductModule } from './modules/product/product.module';
       isGlobal: true,
       envFilePath: '.env',
     }),
-    PrismaModule,
     AuthModule,
     UsersModule,
     EmailModule,
