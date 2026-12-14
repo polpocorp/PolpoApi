@@ -1,6 +1,7 @@
 # PolpoApi — instrucciones para Claude
 
-API de Polpo (ERP SaaS para PyMEs de LatAm). NestJS 11 + Prisma 6 + MongoDB. Se va a migrar a un monorepo (`apps/api`) con PostgreSQL; no hagas esa migración salvo pedido explícito.
+API de Polpo (ERP SaaS para PyMEs de LatAm). NestJS 11 + Prisma 6 + PostgreSQL (Neon). Repo independiente: la web es otro repo (PolpoWebApp) y no hay monorepo.
+Migraciones a mano con `DIRECT_URL` (ver README), nunca en `vercel-build`; la rama "production" de Neon no se toca desde local.
 
 ## Cómo responder
 - Respondé en español. Código, nombres de variables y commits en inglés.
