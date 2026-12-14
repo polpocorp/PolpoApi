@@ -1,7 +1,7 @@
 # PolpoApi — instrucciones para Claude
 
 API de Polpo (ERP SaaS para PyMEs de LatAm). NestJS 11 + Prisma 6 + PostgreSQL (Neon). Repo independiente: la web es otro repo (PolpoWebApp) y no hay monorepo.
-Migraciones a mano con `DIRECT_URL` (ver README), nunca en `vercel-build`; la rama "production" de Neon no se toca desde local.
+Migraciones a mano con `DIRECT_URL` (ver README), nunca en `vercel-build`; Claude nunca toca la rama "production" de Neon ni sus credenciales; solo una persona, a mano, con las variables en la sesión de su terminal (nunca en `.env`).
 
 ## Cómo responder
 - Respondé en español. Código, nombres de variables y commits en inglés.
