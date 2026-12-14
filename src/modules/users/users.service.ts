@@ -86,11 +86,14 @@ export class UsersService {
     }
   }
 
-  private async createUserWithToken({ email, password, name }: RegisterDto) {
+  private async createUserWithToken(registerDto: RegisterDto) {
+    const { email, password, name } = registerDto;
     const hashedPassword = await bcrypt.hash(password, 10);
+    const companyName = registerDto.companyName?.trim() || name;
     return this.prisma.$transaction(async (tx) => {
+      const company = await tx.company.create({ data: { name: companyName } });
       const user = await tx.user.create({
-        data: { email, password: hashedPassword, name },
+        data: { email, password: hashedPassword, name, companyId: company.id },
       });
       const tokenRecord = await tx.token.create({
         data: {
@@ -123,10 +126,18 @@ export class UsersService {
       );
       return;
     }
-    await this.prisma.token.deleteMany({ where: { userId: user.id } });
-    await this.prisma.user.delete({ where: { id: user.id } });
+    await this.deleteRegistration(user);
     throw new ServiceUnavailableException(
       'Could not send the verification email. Please try again later.',
     );
+  }
+
+  // Children first: Token -> User -> Company (foreign keys are RESTRICT).
+  private async deleteRegistration(user: User): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.token.deleteMany({ where: { userId: user.id } });
+      await tx.user.delete({ where: { id: user.id } });
+      await tx.company.delete({ where: { id: user.companyId } });
+    });
   }
 }
