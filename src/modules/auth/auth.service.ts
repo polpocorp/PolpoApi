@@ -48,7 +48,12 @@ export class AuthService {
 
   private async issueAccessToken(user: User): Promise<string> {
     const token = await this.jwtService.signAsync(
-      { sub: user.id, email: user.email, role: user.role },
+      {
+        sub: user.id,
+        companyId: user.companyId,
+        email: user.email,
+        role: user.role,
+      },
       { jwtid: randomUUID() },
     );
     const expiresAt = new Date(Date.now() + ACCESS_TOKEN_TTL_MS);

@@ -24,12 +24,24 @@ function buildService(
   env: Record<string, string> = { WEB_URL },
 ) {
   const tx = {
-    user: { create: jest.fn().mockResolvedValue({ id: 'u1', ...dto }) },
-    token: { create: jest.fn().mockResolvedValue({ token: 'ABCD1234' }) },
+    company: {
+      create: jest.fn().mockResolvedValue({ id: 'c1' }),
+      delete: jest.fn(),
+    },
+    user: {
+      create: jest
+        .fn()
+        .mockResolvedValue({ id: 'u1', companyId: 'c1', ...dto }),
+      delete: jest.fn(),
+    },
+    token: {
+      create: jest.fn().mockResolvedValue({ token: 'ABCD1234' }),
+      deleteMany: jest.fn(),
+    },
   };
   const prisma = {
-    user: { findUnique: jest.fn().mockResolvedValue(null), delete: jest.fn() },
-    token: { deleteMany: jest.fn(), create: jest.fn() },
+    user: { findUnique: jest.fn().mockResolvedValue(null) },
+    token: { create: jest.fn() },
     $transaction: jest.fn(async (fn: (t: typeof tx) => Promise<unknown>) =>
       fn(tx),
     ),
@@ -108,27 +120,76 @@ describe('UsersService.create', () => {
     );
   });
 
-  it('in production, rolls the user back and returns 503 when the email fails', async () => {
-    const { service, prisma, mail } = buildService('production');
+  it('in production, rolls back user, token and company and returns 503 when the email fails', async () => {
+    const { service, prisma, tx, mail } = buildService('production');
     mail.send.mockRejectedValue(new Error('smtp down'));
 
     await expect(service.create(dto)).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
-    expect(prisma.token.deleteMany).toHaveBeenCalledWith({
+    expect(prisma.$transaction).toHaveBeenCalledTimes(2);
+    expect(tx.token.deleteMany).toHaveBeenCalledWith({
       where: { userId: 'u1' },
     });
-    expect(prisma.user.delete).toHaveBeenCalledWith({ where: { id: 'u1' } });
+    expect(tx.user.delete).toHaveBeenCalledWith({ where: { id: 'u1' } });
+    expect(tx.company.delete).toHaveBeenCalledWith({ where: { id: 'c1' } });
   });
 
   it('in development, keeps the user and returns the code when the email fails', async () => {
-    const { service, prisma, mail } = buildService('development');
+    const { service, tx, mail } = buildService('development');
     mail.send.mockRejectedValue(new Error('smtp down'));
 
     const result = await service.create(dto);
 
     expect(result.token).toBe('ABCD1234');
-    expect(prisma.user.delete).not.toHaveBeenCalled();
+    expect(tx.user.delete).not.toHaveBeenCalled();
+    expect(tx.company.delete).not.toHaveBeenCalled();
+  });
+});
+
+describe('UsersService.create (company)', () => {
+  it('creates company and user in one transaction and links the user to it', async () => {
+    const { service, prisma, tx } = buildService('development');
+
+    const { user } = await service.create({ ...dto, companyName: 'Acme' });
+
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    expect(tx.company.create).toHaveBeenCalledWith({ data: { name: 'Acme' } });
+    expect(tx.user.create.mock.calls[0][0].data.companyId).toBe('c1');
+    expect(user.companyId).toBe('c1');
+  });
+
+  it('names the company after the user when companyName is missing', async () => {
+    const { service, tx } = buildService('development');
+
+    await service.create(dto);
+
+    expect(tx.company.create).toHaveBeenCalledWith({ data: { name: 'Ana' } });
+  });
+
+  it('trims the company name', async () => {
+    const { service, tx } = buildService('development');
+
+    await service.create({ ...dto, companyName: '  Acme  ' });
+
+    expect(tx.company.create).toHaveBeenCalledWith({ data: { name: 'Acme' } });
+  });
+
+  it('ignores a companyId in the input and uses the new company', async () => {
+    const { service, tx } = buildService('development');
+    const input = { ...dto, companyId: 'other-company' } as RegisterDto;
+
+    await service.create(input);
+
+    expect(tx.user.create.mock.calls[0][0].data.companyId).toBe('c1');
+  });
+
+  it('creates no company when the email is duplicated', async () => {
+    const { service, prisma, tx } = buildService('development');
+    prisma.user.findUnique.mockResolvedValue({ id: 'existing' });
+
+    await expect(service.create(dto)).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.company.create).not.toHaveBeenCalled();
   });
 });
 

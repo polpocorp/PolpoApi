@@ -55,6 +55,28 @@ describe('AuthController (HTTP + validation)', () => {
     await register({ ...valid, name: '' }).expect(400);
   });
 
+  it('accepts an optional companyName up to 120 characters', async () => {
+    await register({ ...valid, companyName: 'A'.repeat(120) }).expect(201);
+  });
+
+  it.each([
+    ['empty', ''],
+    ['only spaces', '   '],
+    ['longer than 120 characters', 'A'.repeat(121)],
+    ['not a string', 123],
+  ])(
+    'rejects a companyName that is %s with 400',
+    async (_case, companyName) => {
+      await register({ ...valid, companyName }).expect(400);
+      expect(auth.register).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects a companyId sent by the client with 400', async () => {
+    await register({ ...valid, companyId: 'other-company' }).expect(400);
+    expect(auth.register).not.toHaveBeenCalled();
+  });
+
   it('rejects a login without password with 400', async () => {
     await request(app.getHttpServer())
       .post('/auth/login')

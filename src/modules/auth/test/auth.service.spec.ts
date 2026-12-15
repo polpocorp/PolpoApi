@@ -9,6 +9,7 @@ const PASSWORD = 'Secret123';
 async function buildUser(overrides: Record<string, unknown> = {}) {
   return {
     id: 'u1',
+    companyId: 'company-a',
     email: 'ana@gmail.com',
     name: 'Ana',
     role: 'ADMIN',
@@ -65,6 +66,7 @@ describe('AuthService.login', () => {
     const payload = jwt.verify(result.accessToken);
     expect(payload).toMatchObject({
       sub: 'u1',
+      companyId: 'company-a',
       email: 'ana@gmail.com',
       role: 'ADMIN',
     });
@@ -84,6 +86,31 @@ describe('AuthService.login', () => {
 
     jest.restoreAllMocks();
     expect(first.accessToken).not.toBe(second.accessToken);
+  });
+
+  it('signs each user with the company stored in the database', async () => {
+    const { service, users, jwt } = buildService();
+    users.findByEmail
+      .mockResolvedValueOnce(await buildUser())
+      .mockResolvedValueOnce(
+        await buildUser({
+          id: 'u2',
+          companyId: 'company-b',
+          email: 'bo@gmail.com',
+        }),
+      );
+
+    const a = await service.login({
+      email: 'ana@gmail.com',
+      password: PASSWORD,
+    });
+    const b = await service.login({
+      email: 'bo@gmail.com',
+      password: PASSWORD,
+    });
+
+    expect(jwt.verify(a.accessToken)).toMatchObject({ companyId: 'company-a' });
+    expect(jwt.verify(b.accessToken)).toMatchObject({ companyId: 'company-b' });
   });
 
   it('answers an unknown email with the same 401 as a wrong password', async () => {
@@ -133,7 +160,10 @@ describe('AuthService.confirmToken', () => {
 
     expect(result.user).not.toHaveProperty('password');
     expect(result.user).toMatchObject({ id: 'u1', role: 'ADMIN' });
-    expect(jwt.verify(result.accessToken)).toMatchObject({ sub: 'u1' });
+    expect(jwt.verify(result.accessToken)).toMatchObject({
+      sub: 'u1',
+      companyId: 'company-a',
+    });
   });
 
   it('propagates an invalid or expired token as 404 without signing anything', async () => {
