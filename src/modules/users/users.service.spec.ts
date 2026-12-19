@@ -78,17 +78,28 @@ describe('UsersService.create', () => {
     expect(html).not.toContain('localhost');
   });
 
-  it('creates the user with the default role, never one from the input', async () => {
+  it('creates the user as ADMIN, with a hashed password and a token', async () => {
     const { service, tx } = buildService('development');
-    const input = { ...dto, role: 'ADMIN' } as RegisterDto;
 
-    const result = await service.create(input);
+    const result = await service.create(dto);
 
     const data = tx.user.create.mock.calls[0][0].data;
-    expect(data).not.toHaveProperty('role');
+    expect(data.role).toBe('ADMIN');
     expect(data.password).not.toBe(dto.password);
     expect(result.token).toBe('ABCD1234');
   });
+
+  it.each(['USER', 'SELLER', 'OWNER', null])(
+    'ignores role %p in the input and creates an ADMIN',
+    async (role) => {
+      const { service, tx } = buildService('development');
+      const input = { ...dto, role } as RegisterDto;
+
+      await service.create(input);
+
+      expect(tx.user.create.mock.calls[0][0].data.role).toBe('ADMIN');
+    },
+  );
 
   it('rejects a duplicated email with 409 and creates nothing', async () => {
     const { service, prisma, tx } = buildService('development');
