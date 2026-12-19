@@ -1,0 +1,11 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": ".",
+  "testEnvironment": "node",
+  "testRegex": ".db-spec.ts$",
+  "globalSetup": "<rootDir>/db/global-setup.mjs",
+  "globalTeardown": "<rootDir>/db/global-teardown.mjs",
+  "transform": {
+    "^.+\\.(t|j)s$": "ts-jest"
+  }
+}
