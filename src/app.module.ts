@@ -7,6 +7,7 @@ import { UsersModule } from './modules/users/users.module';
 import { EmailModule } from './modules/email/email.module';
 import { ConfigModule } from '@nestjs/config';
 import { AiModule } from './modules/ai/ai.module';
+import { ProductsModule } from './modules/products/products.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { AiModule } from './modules/ai/ai.module';
     UsersModule,
     EmailModule,
     AiModule,
+    ProductsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

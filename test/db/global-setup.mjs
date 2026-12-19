@@ -83,4 +83,5 @@ export default async function globalSetup() {
   }
   process.env.TEST_OWNER_URL = urlFor('polpo_owner');
   process.env.TEST_APP_URL = urlFor('polpo_app');
+  process.env.TEST_BYPASS_URL = urlFor('postgres');
 }
