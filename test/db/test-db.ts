@@ -20,3 +20,14 @@ export async function connectAppPrisma(poolSize = 5): Promise<PrismaService> {
   await prisma.$connect();
   return prisma;
 }
+
+// Policy every table with company data must have.
+export async function protectByCompany(owner: PrismaClient, table: string) {
+  const isOwnCompany = `company_id = (SELECT nullif(current_setting('app.company_id', true), '')::uuid)`;
+  await owner.$executeRawUnsafe(
+    `ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY`,
+  );
+  await owner.$executeRawUnsafe(
+    `CREATE POLICY company_isolation ON ${table} TO polpo_app USING (${isOwnCompany}) WITH CHECK (${isOwnCompany})`,
+  );
+}

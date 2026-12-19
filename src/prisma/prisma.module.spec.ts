@@ -4,8 +4,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AppModule } from '../app.module';
 import { PrismaService } from './prisma.service';
 
-// Services that inject PrismaService today (only UsersService).
-const MIN_PRISMA_DEPENDENTS = 1;
+// Services that inject PrismaService today (UsersService and CompanyDbService).
+const MIN_PRISMA_DEPENDENTS = 2;
 
 function listProviderEntries(
   container: ModulesContainer,
