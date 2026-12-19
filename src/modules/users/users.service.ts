@@ -8,7 +8,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { User } from '@prisma/client';
+import { Role, User } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { RegisterDto } from '../auth/dto/register.dto';
 import { getWelcomeTemplate } from '../../templates/mail/welcome.template';
@@ -93,7 +93,14 @@ export class UsersService {
     return this.prisma.$transaction(async (tx) => {
       const company = await tx.company.create({ data: { name: companyName } });
       const user = await tx.user.create({
-        data: { email, password: hashedPassword, name, companyId: company.id },
+        data: {
+          email,
+          password: hashedPassword,
+          name,
+          companyId: company.id,
+          // Whoever registers the company is its admin. Never from the input.
+          role: Role.ADMIN,
+        },
       });
       const tokenRecord = await tx.token.create({
         data: {
