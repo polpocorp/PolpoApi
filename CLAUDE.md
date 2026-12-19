@@ -23,12 +23,12 @@ Migraciones a mano con `DIRECT_URL` (ver README), nunca en `vercel-build`; Claud
 - Secretos solo en variables de entorno. Nunca en código, commits, logs ni chat. Sin valores por defecto para secretos: si falta `JWT_SECRET`, la API debe fallar al arrancar.
 - Nunca commitear `.env`, `node_modules` ni `dist`.
 - Consultas por Prisma, nunca concatenar. Evitá N+1, agregá en la base y paginá los listados.
-- Multi-empresa (`company_id` tomado del token, nunca del body) todavía no existe en este repo. Si una tarea lo necesita, avisá en vez de inventarlo.
+- Multi-empresa: la empresa sale del token (`@CurrentCompany()`), nunca del body. Toda tabla de negocio lleva `company_id` y una policy de RLS para `polpo_app`, y se usa solo con `companyDb.run(companyId, (tx) => ...)`. Toda funcionalidad nueva incluye una prueba de que una empresa no ve datos de otra. `User`, `Token` y `Company` no tienen RLS: el login busca por email antes de conocer la empresa.
 
 ## Pruebas
 - Código nuevo con pruebas (Jest, `*.spec.ts` junto al archivo). TDD cuando se pueda.
 - Cubrí caso feliz, errores esperados y bordes: vacío, nulo, duplicado, sin permisos, token inválido o vencido.
-- Comandos: `npm run test`, `npm run test:e2e`, `npm run lint`, `npm run start:dev`, `npm run build`.
+- Comandos: `npm run test`, `npm run test:e2e`, `npm run test:db` (PostgreSQL local temporal), `npm run lint`, `npm run start:dev`, `npm run build`.
 
 ## Flujo de trabajo
 - Nunca trabajes en `main`. Ramas `feat/KAN-xx-...`, `fix/KAN-xx-...`. Cada rama y PR cita el ticket de Jira (proyecto KAN).
